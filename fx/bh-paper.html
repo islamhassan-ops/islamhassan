@@ -1,17 +1,18 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
+<meta name="color-scheme" content="dark">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ben Hassan paper card</title>
 <!-- Ben Hassan Studio paper card. Original code; uses three.js (MIT, see three.LICENSE.txt). -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
-html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(120% 90% at 50% 40%,#17112c 0%,#0b0916 60%,#08080a 100%);cursor:pointer;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:transparent;color-scheme:dark;cursor:pointer;user-select:none;-webkit-user-select:none}
 #w{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none}
 #w b{font:800 34vw/1 Inter,sans-serif;letter-spacing:-.04em;color:transparent;-webkit-text-stroke:1px rgba(196,111,206,.16);transform:rotate(-90deg);white-space:nowrap}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 </style></head>
-<body><div id="w"><b id="ww"></b></div>
+<body><div id="w" hidden><b id="ww"></b></div>
 <script src="three.min.js"></script>
 <script>
 (function(){
@@ -31,6 +32,7 @@ var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches
 /* ---------- card face, drawn on a 2D canvas ---------- */
 var TW=1024, TH=1412;
 function face(){
+  var B=TH-1412;
   var cv=document.createElement('canvas'); cv.width=TW; cv.height=TH;
   var x=cv.getContext('2d');
   var g=x.createLinearGradient(0,0,TW,TH);
@@ -44,7 +46,7 @@ function face(){
   r.addColorStop(0,'rgba(111,155,224,.35)'); r.addColorStop(1,'rgba(111,155,224,0)');
   x.fillStyle=r; x.fillRect(0,0,TW,TH);
   // orbit rings
-  x.save(); x.translate(TW*.74,TH*.33);
+  x.save(); x.translate(TW*.70,Math.max(470,TH*.30));
   for(var i=0;i<6;i++){x.beginPath();x.strokeStyle='rgba(255,255,255,'+(.05+i*.025)+')';x.lineWidth=2;x.arc(0,0,90+i*46,0,Math.PI*2);x.stroke();}
   var lg=x.createLinearGradient(-120,-120,120,120); lg.addColorStop(0,'#c46fce'); lg.addColorStop(1,'#6f9be0');
   x.beginPath(); x.strokeStyle=lg; x.lineWidth=10; x.lineCap='round'; x.arc(0,0,228,-Math.PI*.9,-Math.PI*.9+Math.PI*2*(+C.n/6)); x.stroke();
@@ -62,20 +64,20 @@ function face(){
   x.textAlign='right'; sp2(x,C.n+' / 06',TW-84,110);
   x.textAlign='left';
   // title
-  x.fillStyle='#fff'; x.font='800 132px Inter,sans-serif'; x.fillText(C.a,80,860);
+  x.fillStyle='#fff'; x.font='800 132px Inter,sans-serif'; x.fillText(C.a,80,860+B);
   var tg=x.createLinearGradient(80,0,TW-80,0); tg.addColorStop(0,'#e3a6ec'); tg.addColorStop(1,'#9cc0f5');
-  x.fillStyle=tg; x.fillText(C.b,80,990);
-  x.fillStyle=tg; x.fillRect(84,1030,120,6);
-  x.fillStyle='rgba(255,255,255,.85)'; x.font='400 38px "Open Sans",sans-serif'; x.fillText(C.p,84,1098);
+  x.fillStyle=tg; x.fillText(C.b,80,990+B);
+  x.fillStyle=tg; x.fillRect(84,1030+B,120,6);
+  x.fillStyle='rgba(255,255,255,.85)'; x.font='400 38px "Open Sans",sans-serif'; x.fillText(C.p,84,1098+B);
   // chips
   var cx=84; x.font='600 26px Inter,sans-serif';
   C.t.forEach(function(t){var w=x.measureText(t).width+44; if(cx+w>TW-84)return;
-    rr(x,cx,1140,w,56,28); x.fillStyle='rgba(255,255,255,.08)'; x.fill(); x.strokeStyle='rgba(255,255,255,.35)'; x.lineWidth=2; x.stroke();
-    x.fillStyle='#fff'; x.fillText(t,cx+22,1177); cx+=w+14;});
+    rr(x,cx,1140+B,w,56,28); x.fillStyle='rgba(255,255,255,.08)'; x.fill(); x.strokeStyle='rgba(255,255,255,.35)'; x.lineWidth=2; x.stroke();
+    x.fillStyle='#fff'; x.fillText(t,cx+22,1177+B); cx+=w+14;});
   // footer
-  x.fillStyle='rgba(255,255,255,.22)'; x.fillRect(84,1262,TW-168,2);
-  x.fillStyle='rgba(255,255,255,.8)'; x.font='600 24px Inter,sans-serif'; sp(x,'ISLAM HASSAN · MULTIMEDIA DESIGNER',84,1318,3);
-  x.textAlign='right'; x.fillStyle='#fff'; x.fillText('OPEN PROJECT  \u2192',TW-84,1318);
+  x.fillStyle='rgba(255,255,255,.22)'; x.fillRect(84,1262+B,TW-168,2);
+  x.fillStyle='rgba(255,255,255,.8)'; x.font='600 24px Inter,sans-serif'; sp(x,'ISLAM HASSAN · MULTIMEDIA DESIGNER',84,1318+B,3);
+  x.textAlign='right'; x.fillStyle='#fff'; x.fillText('OPEN PROJECT  \u2192',TW-84,1318+B);
   return cv;
 }
 function sp(x,s,px,py,l){for(var i=0;i<s.length;i++){x.fillText(s[i],px,py);px+=x.measureText(s[i]).width+l;}}
@@ -86,7 +88,7 @@ function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);
 var R=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});
 R.setClearColor(0x000000,0); document.body.appendChild(R.domElement);
 var S=new THREE.Scene(), CAM=new THREE.PerspectiveCamera(30,1,.1,50); CAM.position.z=4.2;
-var PW=1, PH=TH/TW;
+var PW=1, PH=Math.max(1.2,Math.min(2.4,innerHeight/Math.max(1,innerWidth))); TH=Math.round(TW*PH);
 var U={uMap:{value:null},uT:{value:0},uM:{value:new THREE.Vector2(0,0)},uHov:{value:0},uCurl:{value:.25},uLight:{value:new THREE.Vector3(.4,.6,1)}};
 var vs=[
 'uniform float uT,uHov,uCurl; uniform vec2 uM;',
@@ -126,7 +128,7 @@ var G=new THREE.Group(); G.add(mesh); S.add(G);
 var sh=document.createElement('canvas'); sh.width=sh.height=128; var sx=sh.getContext('2d');
 var sg=sx.createRadialGradient(64,64,0,64,64,64); sg.addColorStop(0,'rgba(0,0,0,.55)'); sg.addColorStop(1,'rgba(0,0,0,0)'); sx.fillStyle=sg; sx.fillRect(0,0,128,128);
 var shadow=new THREE.Mesh(new THREE.PlaneGeometry(1.3,.35),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sh),transparent:true,depthWrite:false}));
-shadow.position.set(0,-PH/2-.16,-.3); S.add(shadow);
+shadow.position.set(0,-PH/2-.16,-.3); shadow.visible=false; S.add(shadow);
 
 /* ---------- interaction ---------- */
 var tgt={x:0,y:0}, cur={x:0,y:0}, hov=0, hovT=0, yaw=0, vel=0, drag=false, lx=0, moved=0, ray=new THREE.Raycaster(), nd=new THREE.Vector2();
@@ -141,7 +143,7 @@ addEventListener('pointerup',function(){ if(drag&&moved<6){try{parent.postMessag
 addEventListener('pointerleave',function(){hovT=0; tgt.x=tgt.y=0; drag=false;});
 
 function size(){var w=innerWidth,h=innerHeight; R.setPixelRatio(Math.min(devicePixelRatio||1,2)); R.setSize(w,h,false); CAM.aspect=w/h; CAM.updateProjectionMatrix();
-  var vh=2*CAM.position.z*Math.tan(CAM.fov*Math.PI/360), vw=vh*CAM.aspect; G.scale.setScalar(Math.min(vh*.74/PH, vw*.8/PW));}
+  var vh=2*CAM.position.z*Math.tan(CAM.fov*Math.PI/360), vw=vh*CAM.aspect; G.scale.setScalar(Math.min(vh*.985/PH, vw*.985/PW));}
 addEventListener('resize',size);
 
 var t0=performance.now(), last=t0, run=true;
@@ -153,11 +155,11 @@ function frame(now){
   hov+=(hovT-hov)*Math.min(1,dt*6); U.uHov.value=hov;
   cur.x+=(tgt.x-cur.x)*Math.min(1,dt*4); cur.y+=(tgt.y-cur.y)*Math.min(1,dt*4);
   if(!drag){vel*=Math.pow(.04,dt); yaw+=vel; yaw+=(Math.round(yaw/(Math.PI*2))*Math.PI*2-yaw)*Math.min(1,dt*2.2);}
-  U.uCurl.value=.22+.12*hov+(RM?0:.05*Math.sin(t*.8));
-  G.rotation.y=yaw+cur.x*.55+(1-ei)*-.9+(RM?0:Math.sin(t*.5)*.06);
-  G.rotation.x=cur.y*.35+(1-ei)*.5+(RM?0:Math.sin(t*.7)*.03);
-  G.rotation.z=(RM?0:Math.sin(t*.4)*.02)-.03;
-  G.position.y=(1-ei)*-.8+(RM?0:Math.sin(t*1.1)*.025);
+  U.uCurl.value=.10+.08*hov+(RM?0:.03*Math.sin(t*.8));
+  G.rotation.y=yaw+cur.x*.16+(1-ei)*-.6+(RM?0:Math.sin(t*.5)*.035);
+  G.rotation.x=cur.y*.12+(1-ei)*.3+(RM?0:Math.sin(t*.7)*.02);
+  G.rotation.z=(RM?0:Math.sin(t*.4)*.008);
+  G.position.y=(1-ei)*-.5; G.position.z=-.08;
   shadow.material.opacity=.8*ei; shadow.scale.x=1-.1*Math.sin(t*1.1);
   U.uLight.value.set(.4+cur.x*1.6,.6-cur.y*1.6,1);
   R.render(S,CAM);
