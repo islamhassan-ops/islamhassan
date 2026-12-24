@@ -57,7 +57,7 @@ function face(){
   for(var k=0;k<d.length;k+=4){var n=(Math.random()-.5)*14; d[k]+=n; d[k+1]+=n; d[k+2]+=n;}
   x.putImageData(id,0,0);
   // frame
-  x.strokeStyle='rgba(255,255,255,.22)'; x.lineWidth=2; x.strokeRect(36,36,TW-72,TH-72);
+  
   x.textAlign='left'; x.textBaseline='alphabetic';
   x.fillStyle='rgba(255,255,255,.75)'; x.font='600 26px Inter,sans-serif';
   sp(x,'BEN HASSAN STUDIO',84,110,6);
@@ -118,7 +118,7 @@ var fs=[
 '  float sweep=smoothstep(.06,0.,abs(vUv.x+vUv.y*.6-mod(uT*.18,2.4)+.4))*.10;', // occasional light sweep
 '  vec3 o=col*dif+spec*vec3(1.,.92,1.)+fr*vec3(.77,.44,.81)*.9+sweep;',
 '  float edge=min(min(vUv.x,1.-vUv.x),min(vUv.y,1.-vUv.y));',
-'  o+=smoothstep(.006,0.,edge)*vec3(.8,.7,1.)*.6;',
+'  ',
 '  gl_FragColor=vec4(o,.9+fr*.1); }'
 ].join('\n');
 var M=new THREE.ShaderMaterial({uniforms:U,vertexShader:vs,fragmentShader:fs,side:THREE.DoubleSide,transparent:true});
@@ -143,7 +143,7 @@ addEventListener('pointerup',function(){ if(drag&&moved<6){try{parent.postMessag
 addEventListener('pointerleave',function(){hovT=0; tgt.x=tgt.y=0; drag=false;});
 
 function size(){var w=innerWidth,h=innerHeight; R.setPixelRatio(Math.min(devicePixelRatio||1,2)); R.setSize(w,h,false); CAM.aspect=w/h; CAM.updateProjectionMatrix();
-  var vh=2*CAM.position.z*Math.tan(CAM.fov*Math.PI/360), vw=vh*CAM.aspect; G.scale.setScalar(Math.min(vh*.985/PH, vw*.985/PW));}
+  var vh=2*CAM.position.z*Math.tan(CAM.fov*Math.PI/360), vw=vh*CAM.aspect; G.scale.setScalar(Math.min(vh*.93/PH, vw*.93/PW));}
 addEventListener('resize',size);
 
 var t0=performance.now(), last=t0, run=true;
@@ -155,11 +155,11 @@ function frame(now){
   hov+=(hovT-hov)*Math.min(1,dt*6); U.uHov.value=hov;
   cur.x+=(tgt.x-cur.x)*Math.min(1,dt*4); cur.y+=(tgt.y-cur.y)*Math.min(1,dt*4);
   if(!drag){vel*=Math.pow(.04,dt); yaw+=vel; yaw+=(Math.round(yaw/(Math.PI*2))*Math.PI*2-yaw)*Math.min(1,dt*2.2);}
-  U.uCurl.value=.10+.08*hov+(RM?0:.03*Math.sin(t*.8));
-  G.rotation.y=yaw+cur.x*.16+(1-ei)*-.6+(RM?0:Math.sin(t*.5)*.035);
-  G.rotation.x=cur.y*.12+(1-ei)*.3+(RM?0:Math.sin(t*.7)*.02);
-  G.rotation.z=(RM?0:Math.sin(t*.4)*.008);
-  G.position.y=(1-ei)*-.5; G.position.z=-.08;
+  U.uCurl.value=.18+.1*hov+(RM?0:.05*Math.sin(t*.8));
+  G.rotation.y=yaw+cur.x*.28+(1-ei)*-.7+(RM?0:Math.sin(t*.5)*.06);
+  G.rotation.x=cur.y*.2+(1-ei)*.35+(RM?0:Math.sin(t*.7)*.03);
+  G.rotation.z=(RM?0:Math.sin(t*.4)*.015);
+  G.position.y=(1-ei)*-.5+(RM?0:Math.sin(t*1.1)*.015); G.position.z=-.08;
   shadow.material.opacity=.8*ei; shadow.scale.x=1-.1*Math.sin(t*1.1);
   U.uLight.value.set(.4+cur.x*1.6,.6-cur.y*1.6,1);
   R.render(S,CAM);
