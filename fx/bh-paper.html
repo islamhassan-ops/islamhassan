@@ -133,17 +133,21 @@ shadow.position.set(0,-PH/2-.16,-.3); shadow.visible=false; S.add(shadow);
 /* ---------- interaction ---------- */
 var tgt={x:0,y:0}, cur={x:0,y:0}, hov=0, hovT=0, yaw=0, vel=0, drag=false, lx=0, moved=0, ray=new THREE.Raycaster(), nd=new THREE.Vector2();
 function local(e){nd.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1); ray.setFromCamera(nd,CAM); var hit=ray.intersectObject(mesh)[0]; return hit?mesh.worldToLocal(hit.point.clone()):null;}
+var K=.3;
 addEventListener('pointermove',function(e){
-  tgt.x=e.clientX/innerWidth-.5; tgt.y=e.clientY/innerHeight-.5;
+  tgt.x=Math.max(-.5,Math.min(.5,(e.clientX/innerWidth-.5)*K));
+  
   if(drag){var dx=e.clientX-lx; lx=e.clientX; moved+=Math.abs(dx); vel=dx*.012; yaw+=vel; return;}
   var p=local(e); hovT=p?1:0; if(p)U.uM.value.set(p.x,p.y);
 },{passive:true});
 addEventListener('pointerdown',function(e){drag=true; moved=0; lx=e.clientX; vel=0;});
 addEventListener('pointerup',function(){ if(drag&&moved<6){try{parent.postMessage({type:'bh-paper-open',k:KEY},'*')}catch(_){}} drag=false;});
-addEventListener('pointerleave',function(){hovT=0; tgt.x=tgt.y=0; drag=false;});
+addEventListener('pointerleave',function(){hovT=0; drag=false;});
+/* page-wide pointer, forwarded by the site: x is -1..1 across the screen relative to this card */
+addEventListener('message',function(e){var d=e.data; if(d&&d.type==='bh-ptr'){if(d.k)K=d.k; tgt.x=Math.max(-.5,Math.min(.5,d.x*.5));}});
 
 function size(){var w=innerWidth,h=innerHeight; R.setPixelRatio(Math.min(devicePixelRatio||1,2)); R.setSize(w,h,false); CAM.aspect=w/h; CAM.updateProjectionMatrix();
-  var vh=2*CAM.position.z*Math.tan(CAM.fov*Math.PI/360), vw=vh*CAM.aspect; G.scale.setScalar(Math.min(vh*.93/PH, vw*.93/PW));}
+  var vh=2*CAM.position.z*Math.tan(CAM.fov*Math.PI/360), vw=vh*CAM.aspect; G.scale.setScalar(Math.min(vh*.95/PH, vw*.95/PW));}
 addEventListener('resize',size);
 
 var t0=performance.now(), last=t0, run=true;
@@ -151,15 +155,15 @@ function frame(now){
   if(!run)return; requestAnimationFrame(frame);
   var dt=Math.min(.05,(now-last)/1000); last=now; var t=(now-t0)/1000;
   var intro=RM?1:Math.min(1,t/1.6), ei=1-Math.pow(1-intro,3);
-  U.uT.value=RM?0:t;
+  U.uT.value=0;
   hov+=(hovT-hov)*Math.min(1,dt*6); U.uHov.value=hov;
   cur.x+=(tgt.x-cur.x)*Math.min(1,dt*4); cur.y+=(tgt.y-cur.y)*Math.min(1,dt*4);
   if(!drag){vel*=Math.pow(.04,dt); yaw+=vel; yaw+=(Math.round(yaw/(Math.PI*2))*Math.PI*2-yaw)*Math.min(1,dt*2.2);}
-  U.uCurl.value=.18+.1*hov+(RM?0:.05*Math.sin(t*.8));
-  G.rotation.y=yaw+cur.x*.28+(1-ei)*-.7+(RM?0:Math.sin(t*.5)*.06);
-  G.rotation.x=cur.y*.2+(1-ei)*.35+(RM?0:Math.sin(t*.7)*.03);
-  G.rotation.z=(RM?0:Math.sin(t*.4)*.015);
-  G.position.y=(1-ei)*-.5+(RM?0:Math.sin(t*1.1)*.015); G.position.z=-.08;
+  U.uCurl.value=.14+.08*hov;
+  G.rotation.y=yaw+cur.x*.7+(1-ei)*-.7;
+  G.rotation.x=(1-ei)*.35;
+  G.rotation.z=0;
+  G.position.y=(1-ei)*-.5; G.position.z=-.08;
   shadow.material.opacity=.8*ei; shadow.scale.x=1-.1*Math.sin(t*1.1);
   U.uLight.value.set(.4+cur.x*1.6,.6-cur.y*1.6,1);
   R.render(S,CAM);
